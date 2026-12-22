@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>SAPUIJUK</title>
+  <link rel="icon" type="image/png" href="sapuijuk-logo-header.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar hidden" id="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="sapuijuk-logo-header.png" alt="Logo SAPUIJUK" width="240" height="184" />
+      <div class="brand-text">
+        <h1>SAPU IJUK</h1>
+        <small>Bidnaker Management System</small>
+      </div>
+    </div>
+    <div class="user-bar" id="userBar">
+      <span class="badge-role" id="userRoleBadge"></span>
+      <button class="btn btn-outline" id="btnLogout" type="button">Keluar</button>
+    </div>
+  </header>
+
+  <!-- ============ LOGIN ============ -->
+  <main class="login-wrap" id="loginView">
+    <form class="login-card" id="formLogin">
+      <h1 class="login-title"><img class="login-logo" src="sapuijuk-logo-login.jpg" alt="Logo SAPUIJUK" width="1254" height="1254" /></h1>
+      <div id="loginMessage" class="alert hidden" role="alert"></div>
+      <label for="loginUser">Username</label>
+      <input id="loginUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required />
+      <label for="loginPass">Password</label>
+      <input id="loginPass" name="password" type="password" autocomplete="current-password" maxlength="200" required />
+      <button class="btn btn-primary" id="btnLogin" type="submit">Masuk</button>
+    </form>
+  </main>
+
+  <!-- ============ APLIKASI ============ -->
+  <main class="container hidden" id="appView">
+    <div id="globalNotice" class="alert hidden" role="status"></div>
+    <nav class="tabs" id="navTabs">
+      <button class="tab-btn active" data-tab="dashboard" type="button">Dashboard</button>
+      <button class="tab-btn" data-tab="kegiatan" type="button">Program &amp; Kegiatan</button>
+      <button class="tab-btn" data-tab="evaluasi" type="button">Evaluasi</button>
+      <button class="tab-btn hidden" data-tab="audit" type="button" id="tabBtnAudit">Log Audit</button>
+      <button class="tab-btn" data-tab="profil" type="button">Profil</button>
+    </nav>
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard">
+      <div class="toolbar">
+        <label class="inline" for="dashUnit">Unit</label>
+        <select id="dashUnit"></select>
+        <button class="btn btn-secondary" id="btnRefresh" type="button">Muat ulang</button>
+        <button class="btn btn-secondary" id="btnExport" type="button">Unduh CSV</button>
+      </div>
+      <div class="grid-stats">
+        <div class="card"><div class="stat-label">Program aktif</div><div class="stat-value" id="statPrograms">0</div></div>
+        <div class="card"><div class="stat-label">Kegiatan aktif</div><div class="stat-value" id="statActivities">0</div></div>
+        <div class="card"><div class="stat-label">Selesai</div><div class="stat-value" id="statDone">0</div></div>
+        <div class="card"><div class="stat-label">Terlambat</div><div class="stat-value danger" id="statLate">0</div></div>
+        <div class="card"><div class="stat-label">Rata-rata progres</div><div class="stat-value" id="statAvg">0%</div></div>
+        <div class="card"><div class="stat-label">Menunggu evaluasi</div><div class="stat-value" id="statPending">0</div></div>
+      </div>
+      <div class="card" id="unitSummaryCard">
+        <h3>Ringkasan per unit</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Unit</th><th>Kegiatan</th><th>Selesai</th><th>Terlambat</th><th>Rata-rata</th></tr></thead>
+          <tbody id="unitSummaryBody"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3>Kegiatan yang perlu perhatian</h3>
+        <p class="muted small">Terlambat atau tertunda, diurutkan dari target paling dekat.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Unit</th><th>Kegiatan</th><th>Status</th><th>Progres</th><th>Target</th><th>Kendala</th></tr></thead>
+          <tbody id="attentionBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- PROGRAM & KEGIATAN -->
+    <section id="tab-kegiatan" class="hidden">
+      <div class="card unit-only" id="programFormCard">
+        <h3 id="programFormTitle">Tambah program kerja</h3>
+        <form id="formProgram" class="form-grid" autocomplete="off">
+          <input type="hidden" id="progId" />
+          <div class="span-2"><label for="progName">Nama program</label><input id="progName" maxlength="200" required /></div>
+          <div><label for="progStart">Tanggal mulai</label><input id="progStart" type="date" required /></div>
+          <div><label for="progEnd">Target selesai</label><input id="progEnd" type="date" required /></div>
+          <div class="span-all"><label for="progDesc">Deskripsi</label><textarea id="progDesc" rows="2" maxlength="2000"></textarea></div>
+          <div class="span-all actions">
+            <button class="btn btn-primary" type="submit">Simpan program</button>
+            <button class="btn btn-secondary hidden" type="button" id="btnProgCancel">Batal ubah</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Daftar program</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Unit</th><th>Program</th><th>Periode</th><th>Kegiatan</th><th>Aksi</th></tr></thead>
+          <tbody id="programsBody"></tbody>
+        </table></div>
+      </div>
+
+      <div class="card unit-only" id="activityFormCard">
+        <h3 id="activityFormTitle">Tambah kegiatan</h3>
+        <form id="formActivity" class="form-grid" autocomplete="off">
+          <input type="hidden" id="actId" />
+          <div><label for="actProgram">Program</label><select id="actProgram" required></select></div>
+          <div class="span-2"><label for="actName">Nama kegiatan</label><input id="actName" maxlength="200" required /></div>
+          <div><label for="actPic">PIC</label><input id="actPic" maxlength="120" /></div>
+          <div><label for="actStart">Tanggal mulai</label><input id="actStart" type="date" /></div>
+          <div><label for="actEnd">Target selesai</label><input id="actEnd" type="date" required /></div>
+          <div>
+            <label for="actStatus">Status</label>
+            <select id="actStatus" required>
+              <option value="BELUM_MULAI">Belum mulai (0%)</option>
+              <option value="BERJALAN">Berjalan (1–99%)</option>
+              <option value="SELESAI">Selesai (100%)</option>
+              <option value="TERTUNDA">Tertunda (wajib isi kendala)</option>
+            </select>
+          </div>
+          <div><label for="actProgress">Progres (%)</label><input id="actProgress" type="number" min="0" max="100" step="1" value="0" required /></div>
+          <div><label for="actActual">Tanggal selesai aktual</label><input id="actActual" type="date" /></div>
+          <div class="span-all"><label for="actNotes">Keterangan / kendala</label><textarea id="actNotes" rows="2" maxlength="2000" placeholder="Wajib diisi jika status Tertunda"></textarea></div>
+          <div class="span-all actions">
+            <button class="btn btn-primary" type="submit">Simpan kegiatan</button>
+            <button class="btn btn-secondary hidden" type="button" id="btnActCancel">Batal ubah</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Daftar kegiatan</h3>
+          <div class="toolbar">
+            <select id="actFilterUnit" aria-label="Filter unit"></select>
+            <select id="actFilterStatus" aria-label="Filter status">
+              <option value="">Semua status</option>
+              <option value="BELUM_MULAI">Belum mulai</option>
+              <option value="BERJALAN">Berjalan</option>
+              <option value="SELESAI">Selesai</option>
+              <option value="TERTUNDA">Tertunda</option>
+            </select>
+            <input id="actSearch" type="search" placeholder="Cari kegiatan" aria-label="Cari kegiatan" />
+          </div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Unit</th><th>Program</th><th>Kegiatan</th><th>Status</th><th>Progres</th><th>Target</th><th>Evaluasi</th><th>Aksi</th></tr></thead>
+          <tbody id="activitiesBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- EVALUASI -->
+    <section id="tab-evaluasi" class="hidden">
+      <div class="card">
+        <h3>Pengajuan evaluasi</h3>
+        <p class="muted small" id="evalHint"></p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Unit</th><th>Kegiatan</th><th>Putaran</th><th>Status</th><th>Catatan unit</th><th>Catatan Sekbid</th><th>Aksi</th></tr></thead>
+          <tbody id="evalBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- AUDIT -->
+    <section id="tab-audit" class="hidden">
+      <div class="card">
+        <h3>Log audit (300 terbaru)</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Waktu</th><th>Pelaku</th><th>Aksi</th><th>Data</th><th>Rincian</th></tr></thead>
+          <tbody id="auditBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- PROFIL -->
+    <section id="tab-profil" class="hidden">
+      <div class="card">
+        <h3>Profil akun</h3>
+        <dl class="profile">
+          <dt>Username</dt><dd id="profUsername"></dd>
+          <dt>Peran</dt><dd id="profRole"></dd>
+          <dt>Akses data</dt><dd id="profAccess"></dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h3>Ganti password</h3>
+        <form id="formPassword" class="form-grid">
+          <div><label for="passOld">Password lama</label><input id="passOld" type="password" autocomplete="current-password" maxlength="200" required /></div>
+          <div><label for="passNew">Password baru (minimal 8 karakter)</label><input id="passNew" type="password" autocomplete="new-password" minlength="8" maxlength="200" required /></div>
+          <div><label for="passNew2">Ulangi password baru</label><input id="passNew2" type="password" autocomplete="new-password" maxlength="200" required /></div>
+          <div class="span-all actions"><button class="btn btn-primary" type="submit">Ganti password</button></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dialog detail kegiatan: riwayat & lampiran -->
+  <dialog id="detailDialog">
+    <div class="dialog-head">
+      <h3 id="detailTitle"></h3>
+      <button class="btn btn-secondary" type="button" id="btnDetailClose">Tutup</button>
+    </div>
+    <h4>Lampiran</h4>
+    <div class="unit-only-own" id="uploadBox">
+      <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx,.pptx" />
+      <button class="btn btn-primary" type="button" id="btnUpload">Unggah (maks 5 MB)</button>
+    </div>
+    <ul class="attach-list" id="attachList"></ul>
+    <h4>Riwayat progres</h4>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Waktu</th><th>Status</th><th>Progres</th><th>Keterangan</th><th>Oleh</th></tr></thead>
+      <tbody id="historyBody"></tbody>
+    </table></div>
+  </dialog>
+
+  <!-- Dialog isian catatan -->
+  <dialog id="noteDialog">
+    <form method="dialog" id="noteForm">
+      <h3 id="noteTitle"></h3>
+      <p class="muted small" id="noteHint"></p>
+      <textarea id="noteText" rows="4" maxlength="2000"></textarea>
+      <div class="actions">
+        <button class="btn btn-secondary" value="cancel" type="submit">Batal</button>
+        <button class="btn btn-primary" value="ok" type="submit" id="noteOk">Kirim</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="busy" class="busy hidden" aria-live="polite">Memproses…</div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
