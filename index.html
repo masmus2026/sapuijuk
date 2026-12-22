@@ -19,8 +19,9 @@
         <small>Bidnaker Management System</small>
       </div>
     </div>
+    <div class="user-name" id="userRoleBadge"></div>
     <div class="user-bar" id="userBar">
-      <span class="badge-role" id="userRoleBadge"></span>
+      <button class="btn btn-outline" id="btnRefresh" type="button">Refresh</button>
       <button class="btn btn-outline" id="btnLogout" type="button">Keluar</button>
     </div>
   </header>
@@ -54,7 +55,6 @@
       <div class="toolbar">
         <label class="inline" for="dashUnit">Unit</label>
         <select id="dashUnit"></select>
-        <button class="btn btn-secondary" id="btnRefresh" type="button">Muat ulang</button>
         <button class="btn btn-secondary" id="btnExport" type="button">Unduh CSV</button>
       </div>
       <div class="grid-stats">
@@ -65,6 +65,20 @@
         <div class="card"><div class="stat-label">Rata-rata progres</div><div class="stat-value" id="statAvg">0%</div></div>
         <div class="card"><div class="stat-label">Menunggu evaluasi</div><div class="stat-value" id="statPending">0</div></div>
       </div>
+      <div class="chart-grid">
+        <div class="card">
+          <h3 id="barTitle"></h3>
+          <div class="legend" id="barLegend"></div>
+          <div class="chart" id="barChart"></div>
+        </div>
+        <div class="card">
+          <h3>Rencana dan realisasi progres</h3>
+          <div class="legend" id="lineLegend"></div>
+          <div class="chart" id="lineChart"></div>
+          <p class="muted small chart-note" id="lineNote"></p>
+        </div>
+      </div>
+      <div class="chart-tip hidden" id="chartTip" role="status"></div>
       <div class="card" id="unitSummaryCard">
         <h3>Ringkasan per unit</h3>
         <div class="table-wrap"><table>
@@ -237,6 +251,7 @@
   <div id="busy" class="busy hidden" aria-live="polite">Memproses…</div>
 
   <script src="config.js"></script>
+  <script src="charts.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

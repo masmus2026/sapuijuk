@@ -8,13 +8,16 @@ body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, san
 h3 { margin: 0 0 12px; font-size: 1.05rem; color: var(--navy); }
 h4 { margin: 18px 0 8px; color: var(--navy); }
 
-.topbar { position: sticky; top: 0; z-index: 50; background: var(--navy); color: var(--white); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; box-shadow: 0 2px 8px rgba(6,21,47,.25); flex-wrap: wrap; }
+.topbar { position: sticky; top: 0; z-index: 50; background: var(--navy); color: var(--white); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px 12px; padding: 10px 20px; box-shadow: 0 2px 8px rgba(6,21,47,.25); }
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand-logo { height: 46px; width: auto; display: block; border-radius: 14px; }
 .brand-text small { display: block; color: var(--cyan); font-size: .78rem; margin-top: 2px; }
 .brand-text h1 { margin: 0; font-size: 1.05rem; letter-spacing: .4px; }
 .user-bar { display: flex; align-items: center; gap: 10px; font-size: .85rem; flex-wrap: wrap; }
-.badge-role { background: var(--blue); color: var(--white); padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: .75rem; }
+.user-bar { justify-self: end; }
+.user-name { background: var(--cyan); color: var(--navy); padding: 9px 20px; border-radius: 12px; font-weight: 700; font-size: .95rem; text-align: center; }
+@media (max-width: 760px) { .topbar { grid-template-columns: 1fr auto; } .user-name { grid-column: 1 / -1; grid-row: 2; padding: 7px 12px; } }
+@media (max-width: 460px) { .topbar { padding: 10px 12px; } .topbar .btn { padding: 7px 9px; font-size: .8rem; } .brand { gap: 8px; } }
 
 .btn { cursor: pointer; border: none; border-radius: 8px; padding: 8px 14px; font-size: .88rem; font-weight: 600; }
 .btn:disabled { opacity: .6; cursor: not-allowed; }
@@ -92,3 +95,23 @@ dl.profile dt { font-weight: 600; color: var(--muted); }
 dl.profile dd { margin: 0; }
 
 .busy { position: fixed; bottom: 18px; right: 18px; background: var(--navy); color: var(--white); padding: 10px 16px; border-radius: 10px; font-size: .86rem; box-shadow: 0 6px 20px rgba(6,21,47,.3); z-index: 100; }
+
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; margin-bottom: 16px; }
+.chart-grid .card { margin: 0; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .78rem; color: var(--muted); margin-bottom: 8px; min-height: 1.2em; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.legend i.garis { height: 3px; width: 16px; border-radius: 2px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: inherit; font-size: 12px; fill: var(--muted); }
+.chart text.lbl { fill: var(--text); }
+.chart text.val { fill: var(--text); font-weight: 700; }
+.chart .hit { fill: transparent; }
+.chart .hit:hover, .chart .hit:focus { fill: rgba(20,86,161,.07); outline: none; }
+.chart-note { margin: 8px 0 0; }
+.chart-tip { position: fixed; z-index: 120; pointer-events: none; background: var(--navy); color: var(--white); border-radius: 8px; padding: 8px 11px; font-size: .8rem; line-height: 1.45; max-width: 280px; white-space: pre-line; box-shadow: 0 6px 20px rgba(6,21,47,.3); }
+.c-SELESAI { fill: #12a594; background: #12a594; }
+.c-BERJALAN { fill: #1456a1; background: #1456a1; }
+.c-TERTUNDA { fill: #e07a10; background: #e07a10; }
+.c-BELUM_MULAI { fill: #c3cedc; background: #c3cedc; }
+.c-rencana { background: #8a99ad; }

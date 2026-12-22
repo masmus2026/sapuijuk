@@ -121,6 +121,7 @@
     resetProgramForm(); resetActivityForm(); $('formPassword').reset();
     $('actSearch').value = ''; $('actFilterStatus').value = '';
     state.currentActivity = null;
+    window.SAPUIJUK_CHARTS.reset();
     switchTab('dashboard');
   }
   function endSession(msg) {
@@ -186,7 +187,18 @@
     return api('data.load').then(function (d) {
       state.data = d;
       renderAll();
-    }).catch(function (e) { notice(e.message, 'error'); });
+      return true;
+    }).catch(function (e) { notice(e.message, 'error'); return false; });
+  }
+
+  function refresh() {
+    $('btnRefresh').disabled = true;
+    loadData().then(function (ok) {
+      $('btnRefresh').disabled = false;
+      if (!ok) return;
+      if (!$('tab-audit').classList.contains('hidden')) loadAudit();
+      notice('Data sudah diperbarui.', 'ok');
+    });
   }
 
   // ---------------- Render ----------------
@@ -215,6 +227,8 @@
     $('statAvg').textContent = (acts.length ? Math.round(acts.reduce(function (s, a) { return s + Number(a.progress || 0); }, 0) / acts.length) : 0) + '%';
     $('statPending').textContent = state.data.evalRequests.filter(function (r) { return r.status === 'MENUNGGU' && (!unit || r.unit_id === unit); }).length;
 
+    drawCharts(acts);
+
     var sb = $('unitSummaryBody'); clear(sb);
     state.units.filter(function (u) { return u.unit_type !== 'PIMPINAN'; }).forEach(function (u) {
       var ua = state.data.activities.filter(function (a) { return a.unit_id === u.unit_id; });
@@ -232,6 +246,14 @@
         tdNode(progressNode(a.progress)), td(fmtDate(a.target_end_date)), td(a.notes)]);
       ab.appendChild(tr);
     });
+  }
+
+  function drawCharts(acts) {
+    var C = window.SAPUIJUK_CHARTS;
+    if ($('tab-dashboard').classList.contains('hidden')) return; // digambar saat tab dibuka
+    if (isUnit() || $('dashUnit').value) C.barActivities(acts, STATUS_LABEL);
+    else C.barUnits(state.units.filter(function (u) { return u.unit_type !== 'PIMPINAN'; }), acts);
+    C.line(acts, state.data.progressHistory, todayWib());
   }
 
   function progressNode(p) {
@@ -485,12 +507,18 @@
     document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
     ['dashboard', 'kegiatan', 'evaluasi', 'audit', 'profil'].forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== name); });
     if (name === 'audit') loadAudit();
+    if (name === 'dashboard' && state.data) renderDashboard();
   }
 
   // ---------------- Event ----------------
   document.querySelectorAll('.tab-btn').forEach(function (b) { b.addEventListener('click', function () { switchTab(b.dataset.tab); }); });
   $('btnLogout').addEventListener('click', function () { logout(); });
-  $('btnRefresh').addEventListener('click', loadData);
+  $('btnRefresh').addEventListener('click', refresh);
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { if (state.data) renderDashboard(); }, 200);
+  });
   $('btnExport').addEventListener('click', exportCsv);
   $('dashUnit').addEventListener('change', renderDashboard);
   ['actFilterUnit', 'actFilterStatus'].forEach(function (id) { $(id).addEventListener('change', renderActivities); });
